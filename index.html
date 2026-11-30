@@ -39,12 +39,15 @@
             <label class="text-sm font-bold text-gray-500 block mb-1">📍 瞬移至：</label>
             <select id="navSelect" class="w-full bg-transparent outline-none font-bold text-gray-800 cursor-pointer">
                 <option value="">-- 選擇地點 --</option>
-                <option value="0">國立勤益科技大學</option>
-                <option value="1">國立臺灣美術館</option>
-                <option value="2">臺中國家歌劇院</option>
-                <option value="3">臺中火車站</option>
-                <option value="4">臺灣府儒考棚</option>
-                <option value="5">文心森林公園</option>
+                <option value="0">01 國立勤益科技大學</option>
+                <option value="1">02 國立臺灣美術館</option>
+                <option value="2">03 臺中國家歌劇院</option>
+                <option value="3">04 臺中火車站</option>
+                <option value="4">05 臺灣府儒考棚</option>
+                <option value="5">06 文心森林公園</option>
+                <option value="6">07 逢甲夜市</option>
+                <option value="7">08 審計新村</option>
+                <option value="8">09 東海大學</option>
             </select>
         </div>
     </div>
@@ -58,7 +61,7 @@
             <button class="transport-btn bg-gray-100 border-2 border-transparent text-gray-600 px-3 py-1 rounded font-bold hover:bg-gray-200" data-type="scooter">🛵 機車</button>
             <button class="transport-btn bg-gray-100 border-2 border-transparent text-gray-600 px-3 py-1 rounded font-bold hover:bg-gray-200" data-type="car">🚗 汽車</button>
         </div>
-        <p class="text-xs text-gray-400 mt-2">操作說明：使用 W, A, S, D 靠右車道行駛</p>
+        <p class="text-xs text-gray-400 mt-2">操作說明：使用 W, A, S, D 於馬路上自由移動</p>
     </div>
 
     <!-- 資訊卡片 (Modal) -->
@@ -94,7 +97,6 @@
         let streetLights = [];
         let labels = [];
         let npcs = [];
-        let aiCars = [];
         let moveSpeed = 0.3; 
         let currentVehicle = 'walk'; 
         let keys = { w: false, a: false, s: false, d: false };
@@ -103,47 +105,60 @@
         const X_ROADS = [-30, 0, 30]; 
         const Z_ROADS = [-30, 0, 30];
 
-        // 紅綠燈狀態：true = X軸綠燈(東西向可過), false = Z軸綠燈(南北向可過)
-        let trafficLightState = true; 
-        let trafficTimer = 0;
-        let trafficLightMeshes = [];
-
         const locationsData = [
             { 
-                id: "01", name: "國立勤益科技大學", sub: "NCUT CAMPUS", 
-                desc: "場域設計：工程與資訊管理培育基地", 
-                details: `<h3 class='font-bold text-gray-800'>我們的校園與生活</h3><p>這裡不僅是學習程式語言與管理資訊的重鎮，更是大學生活的核心。從行政大樓到圖書館，從教室到溫馨的校園角落，這裡充滿了 debug 與準備專題發表的青春回憶。</p>`,
+                id: "01", name: "國立勤益科技大學", sub: "NCUT", 
+                desc: "位於臺中市太平區的國立實務型科技大學", 
+                details: `<p>創辦於1971年，現設有工程、電資、管理、人文創意及智慧自動化工程等五個學院，是中部地區培養產業技術與管理人才的重要學府。</p>`,
                 x: -15, z: -15, teleportPos: {x: 4, z: -15}, query: "國立勤益科技大學"
             },
             { 
                 id: "02", name: "國立臺灣美術館", sub: "NTMOFA", 
-                desc: "場域設計：現代藝術與色彩探索", 
-                details: `<h3 class='font-bold text-gray-800'>視覺美學的殿堂</h3><p>擁有寬闊綠地與現代幾何建築，常態展出本土藝術家珍貴畫作，提供介面設計與色彩學無限靈感。</p>`,
+                desc: "臺灣唯一的國家級美術館", 
+                details: `<p>位於臺中市西區，建築強調開闊性與現代感，戶外設有大型雕塑公園，致力於臺灣美術史典藏與當代藝術展覽推廣。</p>`,
                 x: 15, z: -15, teleportPos: {x: 4, z: -15}, query: "國立臺灣美術館"
             },
             { 
-                id: "03", name: "臺中國家歌劇院", sub: "NATIONAL THEATER", 
-                desc: "場域設計：曲牆聲學與表演藝術", 
-                details: `<h3 class='font-bold text-gray-800'>獨特的洞穴曲牆結構</h3><p>由日本建築師伊東豊雄設計，無樑柱曲牆結構堪稱建築奇蹟。</p>`,
+                id: "03", name: "臺中國家歌劇院", sub: "NATIONAL TAICHUNG THEATER", 
+                desc: "世界九大新地標大型藝文展演空間", 
+                details: `<p>由日本建築師伊東豊雄設計，以「洞窟」為概念，採用無樑柱曲牆結構打造，是結合建築奇蹟與頂級聲學的表演藝術殿堂。</p>`,
                 x: -45, z: 15, teleportPos: {x: -26, z: 15}, query: "臺中國家歌劇院"
             },
             { 
                 id: "04", name: "臺中火車站", sub: "TAICHUNG STATION", 
-                desc: "場域設計：百年紅磚與現代金屬巨棚", 
-                details: `<h3 class='font-bold text-gray-800'>城市的心臟與交通樞紐</h3><p>保留日治時期紅磚造舊站，並擴建現代金屬大頂棚新站。</p>`,
+                desc: "全臺唯一三代同堂的交通樞紐", 
+                details: `<p>完整保留日治時期紅磚造古蹟舊站，並結合高架化後的蝴蝶意象綠建築新站，展現新舊時代交融的城市風貌。</p>`,
                 x: 15, z: 15, teleportPos: {x: 34, z: 15}, query: "臺中火車站"
             },
             { 
                 id: "05", name: "臺灣府儒考棚", sub: "GLAb", 
-                desc: "場域設計：古蹟活化與質感選物咖啡", 
-                details: `<h3 class='font-bold text-gray-800'>歷史與潮流的碰撞</h3><p>曾是清朝考場，結合策展與質感選物咖啡空間。</p>`,
+                desc: "清代僅存的科舉考場建築古蹟", 
+                details: `<p>建於1892年，保留傳統福州式木構造，修復後引入現代鋼棚保護與當代設計策展、咖啡空間，融合歷史與生活美學。</p>`,
                 x: -15, z: 45, teleportPos: {x: 4, z: 34}, query: "臺灣府儒考棚"
             },
             { 
-                id: "06", name: "文心森林公園", sub: "FOREST PARK", 
-                desc: "場域設計：都市綠肺與圓滿戶外劇場", 
-                details: `<h3 class='font-bold text-gray-800'>休閒與運動的好所在</h3><p>佔地廣大的都會公園，擁有大片草皮與戶外圓形劇場。</p>`,
+                id: "06", name: "文心森林公園", sub: "WENXIN FOREST PARK", 
+                desc: "結合大型戶外劇場的都會綠地", 
+                details: `<p>佔地約8.88公頃，園內設有全臺最大的「圓滿戶外劇場」，經常舉辦大型演唱會、藝文演出與節慶燈會。</p>`,
                 x: 45, z: -15, teleportPos: {x: 34, z: -15}, query: "臺中市文心森林公園"
+            },
+            { 
+                id: "07", name: "逢甲夜市", sub: "FENGJIA NIGHT MARKET", 
+                desc: "臺灣規模最大、最具代表性的觀光夜市", 
+                details: `<p>位於西屯區逢甲大學周邊，以創新小吃、平價服飾與熱鬧商圈聞名，是臺中夜生活與美食文化的必訪地標。</p>`,
+                x: -45, z: -15, teleportPos: {x: -26, z: -15}, query: "逢甲夜市"
+            },
+            { 
+                id: "08", name: "審計新村", sub: "SHENJI NEW VILLAGE", 
+                desc: "省府老宿舍活化的青年創業文創聚落", 
+                details: `<p>鄰近勤美綠園道，保留濃厚的懷舊建築風格，集結了特色咖啡廳、手作選物店與假日文創市集。</p>`,
+                x: 15, z: 45, teleportPos: {x: 4, z: 34}, query: "審計新村"
+            },
+            { 
+                id: "09", name: "東海大學", sub: "TUNGHAI UNIVERSITY", 
+                desc: "以路思義教堂聞名的優美森林校園", 
+                details: `<p>位於大肚山麓，校園綠意盎然，擁有建築大師貝聿銘參與設計的「路思義教堂」以及自產自銷的東海乳品小棧。</p>`,
+                x: -45, z: 45, teleportPos: {x: -26, z: 34}, query: "東海大學"
             }
         ];
 
@@ -167,9 +182,11 @@
             camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
             camera.position.set(4, 30, 40);
 
-            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // 限制最高像素比以確保高流暢度
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             document.getElementById('canvas-container').appendChild(renderer.domElement);
 
             ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -200,33 +217,15 @@
             return true;
         }
 
-        // 雙向道馬路結界與紅綠燈規則判定
-        function canPassRoad(x, z, dx, dz) {
+        // 純淨馬路範圍判定 (無紅綠燈與車輛阻擋，確保移動絕對流暢)
+        function isOnRoad(x, z) {
+            // 限制在地圖最大邊界內
+            if (Math.abs(x) > 95 || Math.abs(z) > 95) return false;
+
             const halfW = ROAD_WIDTH / 2;
-            let inXRoad = false, inZRoad = false;
-            
-            for(let rx of X_ROADS) { if (Math.abs(x - rx) < halfW) inXRoad = true; }
-            for(let rz of Z_ROADS) { if (Math.abs(z - rz) < halfW) inZRoad = true; }
-
-            // 如果不在馬路上（在草地），直接阻擋
-            if (!inXRoad && !inZRoad) return false;
-
-            // 檢查十字路口紅綠燈
-            for(let rx of X_ROADS) {
-                for(let rz of Z_ROADS) {
-                    if (Math.abs(x - rx) < halfW + 2 && Math.abs(z - rz) < halfW + 2) {
-                        // 在十字路口範圍內：若移動方向與當前紅燈方向衝突則擋下
-                        if (trafficLightState) {
-                            // X軸綠燈，Z軸紅燈：若沿 Z 軸移動則禁止
-                            if (Math.abs(dz) > 0 && Math.abs(dx) === 0) return false;
-                        } else {
-                            // Z軸綠燈，X軸紅燈：若沿 X 軸移動則禁止
-                            if (Math.abs(dx) > 0 && Math.abs(dz) === 0) return false;
-                        }
-                    }
-                }
-            }
-            return true;
+            for(let rx of X_ROADS) { if (Math.abs(x - rx) < halfW) return true; }
+            for(let rz of Z_ROADS) { if (Math.abs(z - rz) < halfW) return true; }
+            return false;
         }
 
         function createLand() {
@@ -237,9 +236,8 @@
             plane.receiveShadow = true;
             scene.add(plane);
 
-            // 雙向道馬路與中心白色虛線
+            // 純淨柏油馬路 (已移除白色分隔線)
             const roadMat = new THREE.MeshLambertMaterial({ color: 0x4a4a4a });
-            const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
             X_ROADS.forEach(x => {
                 const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 200), roadMat);
@@ -247,13 +245,6 @@
                 road.position.set(x, 0.1, 0);
                 road.receiveShadow = true;
                 scene.add(road);
-                // 中心虛線
-                for(let z = -90; z < 90; z += 6) {
-                    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 3), lineMat);
-                    line.rotation.x = -Math.PI / 2;
-                    line.position.set(x, 0.13, z);
-                    scene.add(line);
-                }
             });
 
             Z_ROADS.forEach(z => {
@@ -262,13 +253,6 @@
                 road.position.set(0, 0.12, z); 
                 road.receiveShadow = true;
                 scene.add(road);
-                // 中心虛線
-                for(let x = -90; x < 90; x += 6) {
-                    const line = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.4), lineMat);
-                    line.rotation.x = -Math.PI / 2;
-                    line.position.set(x, 0.14, z);
-                    scene.add(line);
-                }
             });
 
             // 生成環境裝飾與會動的 NPC
@@ -288,7 +272,7 @@
                 else createNPC(rx, rz);
             }
 
-            // 生成路燈與紅綠燈
+            // 生成路燈
             const lampMat = new THREE.MeshLambertMaterial({ color: 0x333333 });
             const glowMat = new THREE.MeshBasicMaterial({ color: 0xffddaa });
             X_ROADS.forEach(x => {
@@ -306,36 +290,6 @@
                     streetLights.push(light);
                 }
             });
-
-            // 十字路口紅綠燈模型
-            X_ROADS.forEach(rx => {
-                Z_ROADS.forEach(rz => {
-                    const tlGroup = new THREE.Group();
-                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 7), lampMat);
-                    post.position.set(rx + ROAD_WIDTH/2, 3.5, rz + ROAD_WIDTH/2);
-                    tlGroup.add(post);
-
-                    const box = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2, 0.8), lampMat);
-                    box.position.set(rx + ROAD_WIDTH/2, 6.5, rz + ROAD_WIDTH/2);
-                    tlGroup.add(box);
-
-                    const redLight = new THREE.Mesh(new THREE.SphereGeometry(0.25), new THREE.MeshBasicMaterial({ color: 0xff0000 }));
-                    redLight.position.set(rx + ROAD_WIDTH/2, 7, rz + ROAD_WIDTH/2 + 0.41);
-                    tlGroup.add(redLight);
-
-                    const greenLight = new THREE.Mesh(new THREE.SphereGeometry(0.25), new THREE.MeshBasicMaterial({ color: 0x00ff00 }));
-                    greenLight.position.set(rx + ROAD_WIDTH/2, 6, rz + ROAD_WIDTH/2 + 0.41);
-                    tlGroup.add(greenLight);
-
-                    scene.add(tlGroup);
-                    trafficLightMeshes.push({ red: redLight, green: greenLight, x: rx, z: rz });
-                });
-            });
-
-            // 生成路上行駛的 AI 車流
-            for(let i = 0; i < 6; i++) {
-                createAICar();
-            }
         }
 
         function createTree(x, z) {
@@ -372,23 +326,6 @@
                 x: x, z: z,
                 angle: Math.random() * Math.PI * 2,
                 speed: 0.05 + Math.random() * 0.05
-            });
-        }
-
-        function createAICar() {
-            const car = new THREE.Group();
-            const bodyMat = new THREE.MeshLambertMaterial({ color: Math.random() * 0xffffff });
-            const bottom = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.2, 4.5), bodyMat);
-            bottom.position.y = 0.8;
-            car.add(bottom);
-            scene.add(car);
-
-            aiCars.push({
-                mesh: car,
-                x: X_ROADS[Math.floor(Math.random() * X_ROADS.length)] + 2,
-                z: (Math.random() - 0.5) * 140,
-                speed: 0.4 + Math.random() * 0.3,
-                dir: 1
             });
         }
 
@@ -546,66 +483,58 @@
         function animate() {
             requestAnimationFrame(animate);
 
-            // 紅綠燈定時切換 (每 6 秒)
-            trafficTimer += 1;
-            if (trafficTimer > 360) {
-                trafficLightState = !trafficLightState;
-                trafficTimer = 0;
-            }
-
-            // 更新紅綠燈燈號材質
-            trafficLightMeshes.forEach(tl => {
-                if (trafficLightState) {
-                    tl.green.material.color.setHex(0x00ff00);
-                    tl.red.material.color.setHex(0x330000);
-                } else {
-                    tl.green.material.color.setHex(0x003300);
-                    tl.red.material.color.setHex(0xff0000);
-                }
-            });
-
-            // 玩家 WASD 移動與紅綠燈 / 道路結界檢驗
+            // 玩家 WASD 移動與獨立軸向滑行判定 (自由暢行，無阻礙)
             let dx = 0, dz = 0;
             if (keys.w) dz -= moveSpeed;
             if (keys.s) dz += moveSpeed;
             if (keys.a) dx -= moveSpeed;
             if (keys.d) dx += moveSpeed;
 
-            if (dx !== 0 || dz !== 0) {
+            // 斜向移動速度正規化，避免斜走變太快
+            if (dx !== 0 && dz !== 0) {
+                const factor = 0.7071;
+                dx *= factor;
+                dz *= factor;
+            }
+
+            let moved = false;
+            if (dx !== 0) {
                 let nextX = mainChar.position.x + dx;
-                let nextZ = mainChar.position.z + dz;
-                
-                if (canPassRoad(nextX, nextZ, dx, dz)) {
+                if (isOnRoad(nextX, mainChar.position.z)) {
                     mainChar.position.x = nextX;
-                    mainChar.position.z = nextZ;
-                    mainChar.rotation.y = Math.atan2(dx, dz);
-                    mainChar.position.y = Math.abs(Math.sin(Date.now() * 0.01)) * (currentVehicle === 'walk' ? 0.5 : 0.2);
+                    moved = true;
                 }
+            }
+            if (dz !== 0) {
+                let nextZ = mainChar.position.z + dz;
+                if (isOnRoad(mainChar.position.x, nextZ)) {
+                    mainChar.position.z = nextZ;
+                    moved = true;
+                }
+            }
+
+            if (moved) {
+                // 平滑轉向目標角度
+                const targetAngle = Math.atan2(dx, dz);
+                mainChar.rotation.y = targetAngle;
+                mainChar.position.y = Math.abs(Math.sin(Date.now() * 0.012)) * (currentVehicle === 'walk' ? 0.45 : 0.15);
             } else {
                 mainChar.position.y = 0;
             }
 
             // NPC 行人自動走動與避開馬路
             npcs.forEach(npc => {
-                let ndx = Math.sin(npc.angle) * npc.speed;
-                let ndz = Math.cos(npc.angle) * npc.speed;
-                let nx = npc.mesh.position.x + ndx;
-                let nz = npc.mesh.position.z + ndz;
+                let nextX = npc.x + Math.cos(npc.angle) * npc.speed;
+                let nextZ = npc.z + Math.sin(npc.angle) * npc.speed;
 
-                if (isPointOnGrass(nx, nz)) {
-                    npc.mesh.position.x = nx;
-                    npc.mesh.position.z = nz;
-                    npc.mesh.position.y = Math.abs(Math.sin(Date.now() * 0.01 + npc.x)) * 0.3;
+                if (isPointOnGrass(nextX, nextZ) && Math.abs(nextX) < 85 && Math.abs(nextZ) < 85) {
+                    npc.x = nextX;
+                    npc.z = nextZ;
+                    npc.mesh.position.set(npc.x, Math.abs(Math.sin(Date.now() * 0.008 + npc.x)) * 0.3, npc.z);
+                    npc.mesh.rotation.y = -npc.angle + Math.PI / 2;
                 } else {
-                    npc.angle += Math.PI * 0.6; // 碰到馬路邊緣自動轉向
+                    npc.angle += Math.PI * 0.6 + (Math.random() - 0.5);
                 }
-            });
-
-            // AI 車流移動
-            aiCars.forEach(car => {
-                car.z += car.speed * car.dir;
-                if (Math.abs(car.z) > 90) car.dir *= -1;
-                car.mesh.position.set(car.x, 0, car.z);
             });
 
             // 相機跟隨
