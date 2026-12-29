@@ -441,12 +441,12 @@
 
             // 從點餐系統回到地圖：人從拉麵店裡面出來
             if (new URLSearchParams(window.location.search).get('from') === 'ramen') {
-                mainChar.position.set(35, 0.1, 103.2);
+                mainChar.position.set(35, 0.1, 102.4);
                 mainChar.rotation.y = Math.PI;
                 camYaw = Math.PI;
-                targetCamDist = 18;
-                targetCamPitch = 0.85;
-                focusPos.set(35, 1.5, 103.2);
+                targetCamDist = 14;
+                targetCamPitch = 1.0;
+                focusPos.set(35, 1.5, 102.4);
                 const toast = document.getElementById('teleportToast');
                 document.getElementById('toastText').textContent = '🍜 你在拉麵店裡，往前走出店門繼續探索';
                 toast.classList.remove('toast-hidden');
@@ -2593,8 +2593,8 @@
                 mainChar.position.set(35, 0.1, 95);
                 mainChar.rotation.y = Math.PI;
                 camYaw = Math.PI;
-                targetCamDist = 22;
-                targetCamPitch = 0.55;
+                targetCamDist = 30;
+                targetCamPitch = 0.45;
                 focusPos.set(35, 1.5, 95);
                 const toast = document.getElementById('teleportToast');
                 document.getElementById('toastText').textContent = '🚶 已離開拉麵店，繼續探索臺中';
