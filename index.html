@@ -109,7 +109,7 @@
             #transportPanel h3, #transportHint { display: none; }
             #transportPanel .transport-btn { padding: 6px 8px; font-size: 12px; }
             #teleportToast { top: 10px; font-size: 12px; padding: 8px 14px; max-width: 92vw; }
-            #ramenOrderPrompt, #ramenEnterPrompt { bottom: 168px; font-size: 17px; padding: 14px 26px; }
+            #ramenOrderPrompt, #ramenEnterPrompt, #ramenExitPrompt { bottom: 168px; font-size: 17px; padding: 14px 26px; }
             .location-label { font-size: 12px; padding: 8px 12px; }
         }
 
@@ -223,6 +223,11 @@
     <!-- 拉麵店門口傳送進店提示 -->
     <button id="ramenEnterPrompt" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-40 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base px-6 py-3.5 rounded-full shadow-2xl border-2 border-white transition pointer-events-auto">
         🚪 按 E 進入拉麵店
+    </button>
+
+    <!-- 拉麵店內離開提示 -->
+    <button id="ramenExitPrompt" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-40 bg-gray-800 hover:bg-gray-700 text-white font-black text-base px-6 py-3.5 rounded-full shadow-2xl border-2 border-white transition pointer-events-auto">
+        🚪 按 E 離開拉麵店
     </button>
 
     <!-- 手機虛擬搖桿 -->
@@ -433,6 +438,21 @@
             // 綁定互動控制
             setupCameraControls();
             setupUI();
+
+            // 從點餐系統回到地圖：人從拉麵店裡面出來
+            if (new URLSearchParams(window.location.search).get('from') === 'ramen') {
+                mainChar.position.set(35, 0.1, 103.2);
+                mainChar.rotation.y = Math.PI;
+                camYaw = 0;
+                targetCamDist = 16;
+                targetCamPitch = 0.42;
+                focusPos.set(35, 1.5, 103.2);
+                const toast = document.getElementById('teleportToast');
+                document.getElementById('toastText').textContent = '🍜 你在拉麵店裡，往前走出店門繼續探索';
+                toast.classList.remove('toast-hidden');
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => toast.classList.add('toast-hidden'), 3500);
+            }
             window.addEventListener('resize', onWindowResize, false);
             document.addEventListener('keydown', (e) => setKey(e.key.toLowerCase(), true));
             document.addEventListener('keyup', (e) => setKey(e.key.toLowerCase(), false));
@@ -2568,12 +2588,28 @@
                 toastTimeout = setTimeout(() => toast.classList.add('toast-hidden'), 2800);
             };
             document.getElementById('ramenEnterPrompt').addEventListener('click', enterRamenShop);
+            const exitRamenShop = () => {
+                setViewMode('player');
+                mainChar.position.set(35, 0.1, 95);
+                mainChar.rotation.y = Math.PI;
+                camYaw = 0;
+                targetCamDist = 24;
+                targetCamPitch = 0.5;
+                focusPos.set(35, 1.5, 95);
+                const toast = document.getElementById('teleportToast');
+                document.getElementById('toastText').textContent = '🚶 已離開拉麵店，繼續探索臺中';
+                toast.classList.remove('toast-hidden');
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => toast.classList.add('toast-hidden'), 2800);
+            };
+            document.getElementById('ramenExitPrompt').addEventListener('click', exitRamenShop);
 
             // 手機：顯示虛擬搖桿，點餐提示改為點按
             if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
                 document.body.classList.add('touch-device');
                 document.getElementById('ramenOrderPrompt').textContent = '🍜 點餐';
                 document.getElementById('ramenEnterPrompt').textContent = '🚪 進入拉麵店';
+                document.getElementById('ramenExitPrompt').textContent = '🚪 離開拉麵店';
             }
             const joystick = document.getElementById('joystick');
             const knob = document.getElementById('joystickKnob');
@@ -2612,6 +2648,11 @@
                 const prompt = document.getElementById('ramenOrderPrompt');
                 if (prompt && !prompt.classList.contains('hidden')) {
                     window.location.href = RAMEN_ORDER_URL;
+                    return;
+                }
+                const exitPrompt = document.getElementById('ramenExitPrompt');
+                if (exitPrompt && !exitPrompt.classList.contains('hidden')) {
+                    exitRamenShop();
                     return;
                 }
                 const enterPrompt = document.getElementById('ramenEnterPrompt');
@@ -2738,11 +2779,14 @@
             if (ramenRoofGroup) ramenRoofGroup.visible = !inRamenShop;
             if (ramenStaffArm) ramenStaffArm.rotation.z = -2.5 + Math.sin(now * 0.006) * 0.45;
             const nearCounter = Math.hypot(mainChar.position.x - 35, mainChar.position.z - 106) < 7.5 &&
-                mainChar.position.z > 100;
+                mainChar.position.z >= 104;
             document.getElementById('ramenOrderPrompt').classList.toggle('hidden', !nearCounter);
             const atRamenFront = mainChar.position.x >= 27 && mainChar.position.x <= 43 &&
                 mainChar.position.z >= 86 && mainChar.position.z <= 100.6;
             document.getElementById('ramenEnterPrompt').classList.toggle('hidden', !atRamenFront);
+            const atRamenDoorInside = mainChar.position.x >= 27 && mainChar.position.x <= 43 &&
+                mainChar.position.z > 100.6 && mainChar.position.z < 104;
+            document.getElementById('ramenExitPrompt').classList.toggle('hidden', !atRamenDoorInside);
 
             // 2) 雲朵與夜間微光動畫
             clouds.forEach(c => {
