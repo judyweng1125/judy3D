@@ -120,6 +120,7 @@
                 <option value="6">07 逢甲夜市</option>
                 <option value="7">08 審計新村</option>
                 <option value="8">09 東海大學 (路思義教堂)</option>
+                <option value="9">10 🍜 雲寶寶拉麵店（點餐）</option>
             </select>
         </div>
 
@@ -323,6 +324,13 @@
                 desc: "以名建築師貝聿銘與陳其寬設計的「路思義教堂」及文理大道聞名。",
                 details: `<p>校園廣闊清幽，最具代表性的「路思義教堂」由四片金黃琉璃瓦雙曲薄殼組成，內部無柱且頂部開天窗引入自然光，是臺灣現代建築經典之作。</p>`,
                 x: 106, z: -35, teleportPos: { x: 79.5, z: -35 }, lookAt: { x: 106, z: -35 }, query: "東海大學路思義教堂", style: "tunghai"
+            },
+            {
+                id: "10", name: "🍜 雲寶寶拉麵店", sub: "RAMEN SHOP · ONLINE ORDER",
+                desc: "地圖上的拉麵店，點下方按鈕就能進入線上點餐系統。",
+                details: `<p>招牌豚骨拉麵、辛味噌拉麵，還有滷肉飯、排骨飯與珍珠奶茶。選好大小碗與辣度加入購物車，結帳後憑取餐號碼到店取餐。</p><p><b>點「進入點餐系統」開始點餐。</b></p>`,
+                x: 35, z: 106, teleportPos: { x: 35, z: 79.5 }, lookAt: { x: 35, z: 106 }, query: "臺中拉麵", style: "ramen",
+                orderUrl: "https://judyweng1125.github.io/restaurant-vue/"
             }
         ];
 
@@ -1270,6 +1278,106 @@
                         cyp.castShadow = true;
                         group.add(cyp);
                     });
+                } else if (loc.style === 'ramen') {
+                    // 10 雲寶寶拉麵店：紅屋頂店面 + 暖簾 + 屋頂大拉麵碗 + 燈籠
+                    const wallMat = new THREE.MeshLambertMaterial({ color: 0xfff7ed });
+                    const woodMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
+                    const redMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
+
+                    const shopBody = new THREE.Mesh(new THREE.BoxGeometry(17, 7.5, 11), wallMat);
+                    shopBody.position.set(0, 4.05, -2);
+                    shopBody.castShadow = true;
+                    group.add(shopBody);
+
+                    const roof = new THREE.Mesh(new THREE.ConeGeometry(13.5, 4.2, 4), redMat);
+                    roof.position.set(0, 9.9, -2);
+                    roof.rotation.y = Math.PI / 4;
+                    roof.scale.set(1.15, 1, 0.78);
+                    roof.castShadow = true;
+                    group.add(roof);
+
+                    // 店面玻璃與木門
+                    const glass = new THREE.Mesh(new THREE.BoxGeometry(13.5, 4.2, 0.3), winGlow);
+                    glass.position.set(0, 3.4, 3.65);
+                    group.add(glass);
+                    const door = new THREE.Mesh(new THREE.BoxGeometry(3.2, 5.2, 0.4), woodMat);
+                    door.position.set(0, 2.9, 3.8);
+                    group.add(door);
+
+                    // 紅色暖簾（五片）
+                    for (let n = -2; n <= 2; n++) {
+                        const noren = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.2, 0.18), redMat);
+                        noren.position.set(n * 2.75, 6.6, 3.85);
+                        group.add(noren);
+                    }
+                    const norenBar = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.35, 0.35), woodMat);
+                    norenBar.position.set(0, 7.85, 3.85);
+                    group.add(norenBar);
+
+                    // 招牌板
+                    const sign = new THREE.Mesh(new THREE.BoxGeometry(10, 1.8, 0.4),
+                        new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+                    sign.position.set(0, 8.6, 3.2);
+                    group.add(sign);
+                    nightGlowMats.push(sign.material);
+
+                    // 屋頂大拉麵碗：碗身 + 湯面 + 麵條 + 蛋 + 筷子
+                    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 2.6, 2.6, 20),
+                        new THREE.MeshLambertMaterial({ color: 0x1d4ed8 }));
+                    bowl.position.set(0, 13.4, -2);
+                    bowl.castShadow = true;
+                    group.add(bowl);
+                    const soup = new THREE.Mesh(new THREE.CylinderGeometry(4.25, 4.25, 0.35, 20),
+                        new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+                    soup.position.set(0, 14.75, -2);
+                    group.add(soup);
+                    for (let n = 0; n < 3; n++) {
+                        const noodle = new THREE.Mesh(new THREE.TorusGeometry(1.5 - n * 0.35, 0.22, 8, 20),
+                            new THREE.MeshLambertMaterial({ color: 0xfde68a }));
+                        noodle.position.set(-0.8, 15.05 + n * 0.28, -2);
+                        noodle.rotation.x = Math.PI / 2.4;
+                        group.add(noodle);
+                    }
+                    const egg = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 12),
+                        new THREE.MeshLambertMaterial({ color: 0xffffff }));
+                    egg.position.set(2.1, 15.1, -1.2);
+                    egg.scale.y = 0.65;
+                    group.add(egg);
+                    const yolk = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10),
+                        new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+                    yolk.position.set(2.1, 15.55, -1.2);
+                    yolk.scale.y = 0.55;
+                    group.add(yolk);
+                    [-0.35, 0.35].forEach(off => {
+                        const chopstick = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 6.5, 6), woodMat);
+                        chopstick.position.set(0.6 + off, 16.4, -2.6);
+                        chopstick.rotation.z = 0.65;
+                        chopstick.rotation.x = 0.25;
+                        group.add(chopstick);
+                    });
+
+                    // 門口紅燈籠
+                    [-7.6, 7.6].forEach(lx => {
+                        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6.4, 8), woodMat);
+                        pole.position.set(lx, 3.2, 6.5);
+                        group.add(pole);
+                        const lantern = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 12),
+                            new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+                        lantern.position.set(lx, 6.2, 6.5);
+                        lantern.scale.y = 1.18;
+                        group.add(lantern);
+                        nightGlowMats.push(lantern.material);
+                    });
+
+                    // 戶外座位小桌椅
+                    [-5, 5].forEach(tx => {
+                        const table = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.22, 14), woodMat);
+                        table.position.set(tx, 1.65, 8.6);
+                        group.add(table);
+                        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.6, 8), woodMat);
+                        leg.position.set(tx, 0.8, 8.6);
+                        group.add(leg);
+                    });
                 }
 
                 group.position.set(loc.x, 0, loc.z);
@@ -1287,11 +1395,22 @@
                     document.getElementById('modalSubtitle').innerText = loc.sub;
                     document.getElementById('modalDesc').innerText = loc.desc;
                     document.getElementById('modalDetails').innerHTML = loc.details;
-                    document.getElementById('modalMapBtn').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.query)}`;
+                    const mapBtn = document.getElementById('modalMapBtn');
+                    if (loc.orderUrl) {
+                        mapBtn.href = loc.orderUrl;
+                        mapBtn.removeAttribute('target');
+                        mapBtn.innerHTML = '🍜 進入點餐系統';
+                        mapBtn.className = 'bg-orange-500 text-white px-5 py-2 rounded-lg font-bold text-sm hover:bg-orange-600 transition flex items-center gap-2';
+                    } else {
+                        mapBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.query)}`;
+                        mapBtn.target = '_blank';
+                        mapBtn.innerHTML = '📍 在 Google Map 上查看';
+                        mapBtn.className = 'bg-gray-800 text-white px-5 py-2 rounded-lg font-bold text-sm hover:bg-gray-700 transition flex items-center gap-2';
+                    }
                     document.getElementById('infoModal').classList.remove('hidden');
                 });
 
-                labels.push({ element: label, position: new THREE.Vector3(loc.x, 15.2, loc.z) });
+                labels.push({ element: label, position: new THREE.Vector3(loc.x, loc.style === 'ramen' ? 19.5 : 15.2, loc.z) });
             });
         }
 
