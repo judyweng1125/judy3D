@@ -445,8 +445,10 @@
                 mainChar.position.set(35, 0.1, 102.4);
                 mainChar.rotation.y = Math.PI;
                 camYaw = Math.PI;
-                targetCamDist = 14;
-                targetCamPitch = 1.0;
+                targetCamDist = 18;
+                camDist = 18;
+                targetCamPitch = 0.85;
+                camPitch = 0.85;
                 focusPos.set(35, 1.5, 102.4);
                 const toast = document.getElementById('teleportToast');
                 document.getElementById('toastText').textContent = '🍜 你在拉麵店裡，往前走出店門繼續探索';
@@ -2599,7 +2601,9 @@
                 mainChar.rotation.y = Math.PI;
                 camYaw = Math.PI;
                 targetCamDist = 38;
+                camDist = 38;
                 targetCamPitch = 0.5;
+                camPitch = 0.5;
                 focusPos.set(35, 1.5, 92);
                 const toast = document.getElementById('teleportToast');
                 document.getElementById('toastText').textContent = '🚶 已離開拉麵店，繼續探索臺中';
