@@ -315,6 +315,7 @@
         let focusPos = new THREE.Vector3(3.2, 0, 8);
         let lastTime = performance.now();
         let ramenRoofGroup = null;
+        let ramenFrontGroup = null;
         let ramenStaffArm = null;
         const RAMEN_ORDER_URL = 'https://judyweng1125.github.io/restaurant-vue/';
         let joyX = 0, joyY = 0;
@@ -1384,34 +1385,38 @@
                         group.add(sideWall);
                     });
 
+                    // 正面牆組（玩家進店時隱藏，室內一覽無遺）
+                    ramenFrontGroup = new THREE.Group();
+                    group.add(ramenFrontGroup);
+
                     // 正面牆：左右兩段 + 門楣，中央留大門開口 (寬 4)
                     [-5.85, 5.85].forEach(wx => {
                         const frontWall = new THREE.Mesh(new THREE.BoxGeometry(5.7, 7.6, 0.5), wallMat);
                         frontWall.position.set(wx, 4.1, -5.6);
                         frontWall.castShadow = true;
-                        group.add(frontWall);
+                        ramenFrontGroup.add(frontWall);
                         const win = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.2, 0.2),
                             new THREE.MeshLambertMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 }));
                         win.position.set(wx, 4.3, -5.85);
-                        group.add(win);
+                        ramenFrontGroup.add(win);
                         const frame = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.28, 0.3), woodMat);
                         frame.position.set(wx, 6.05, -5.85);
-                        group.add(frame);
+                        ramenFrontGroup.add(frame);
                     });
                     const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, 0.5), wallMat);
                     lintel.position.set(0, 6.8, -5.6);
-                    group.add(lintel);
+                    ramenFrontGroup.add(lintel);
 
                     // 大門木框與紅色暖簾（下緣高過玩家頭頂，可直接走入）
                     [-2.1, 2.1].forEach(dx => {
                         const post = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.8, 0.6), darkWood);
                         post.position.set(dx, 3.2, -5.6);
-                        group.add(post);
+                        ramenFrontGroup.add(post);
                     });
                     for (let n = -1; n <= 1; n++) {
                         const noren = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.7, 0.16), redMat);
                         noren.position.set(n * 1.42, 5.15, -5.75);
-                        group.add(noren);
+                        ramenFrontGroup.add(noren);
                     }
 
                     // 屋頂組（玩家進店時自動隱藏，看得到室內）
@@ -2590,12 +2595,12 @@
             document.getElementById('ramenEnterPrompt').addEventListener('click', enterRamenShop);
             const exitRamenShop = () => {
                 setViewMode('player');
-                mainChar.position.set(35, 0.1, 95);
+                mainChar.position.set(35, 0.1, 92);
                 mainChar.rotation.y = Math.PI;
                 camYaw = Math.PI;
-                targetCamDist = 30;
-                targetCamPitch = 0.45;
-                focusPos.set(35, 1.5, 95);
+                targetCamDist = 38;
+                targetCamPitch = 0.5;
+                focusPos.set(35, 1.5, 92);
                 const toast = document.getElementById('teleportToast');
                 document.getElementById('toastText').textContent = '🚶 已離開拉麵店，繼續探索臺中';
                 toast.classList.remove('toast-hidden');
@@ -2777,6 +2782,7 @@
             const inRamenShop = mainChar.position.x >= 26 && mainChar.position.x <= 44 &&
                 mainChar.position.z >= 99 && mainChar.position.z <= 112;
             if (ramenRoofGroup) ramenRoofGroup.visible = !inRamenShop;
+            if (ramenFrontGroup) ramenFrontGroup.visible = !inRamenShop;
             if (ramenStaffArm) ramenStaffArm.rotation.z = -2.5 + Math.sin(now * 0.006) * 0.45;
             const nearCounter = Math.hypot(mainChar.position.x - 35, mainChar.position.z - 106) < 7.5 &&
                 mainChar.position.z >= 104;
