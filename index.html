@@ -443,9 +443,9 @@
             if (new URLSearchParams(window.location.search).get('from') === 'ramen') {
                 mainChar.position.set(35, 0.1, 103.2);
                 mainChar.rotation.y = Math.PI;
-                camYaw = 0;
-                targetCamDist = 16;
-                targetCamPitch = 0.42;
+                camYaw = Math.PI;
+                targetCamDist = 18;
+                targetCamPitch = 0.85;
                 focusPos.set(35, 1.5, 103.2);
                 const toast = document.getElementById('teleportToast');
                 document.getElementById('toastText').textContent = '🍜 你在拉麵店裡，往前走出店門繼續探索';
@@ -2592,9 +2592,9 @@
                 setViewMode('player');
                 mainChar.position.set(35, 0.1, 95);
                 mainChar.rotation.y = Math.PI;
-                camYaw = 0;
-                targetCamDist = 24;
-                targetCamPitch = 0.5;
+                camYaw = Math.PI;
+                targetCamDist = 22;
+                targetCamPitch = 0.55;
                 focusPos.set(35, 1.5, 95);
                 const toast = document.getElementById('teleportToast');
                 document.getElementById('toastText').textContent = '🚶 已離開拉麵店，繼續探索臺中';
